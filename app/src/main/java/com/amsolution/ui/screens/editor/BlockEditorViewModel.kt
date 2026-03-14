@@ -70,8 +70,36 @@ class BlockEditorViewModel @Inject constructor(
     }
 
     fun editBlock(block: Block) {
-        // TODO: 블록 편집 다이얼로그 열기
-        // 각 블록 타입별 파라미터 편집 UI 구현 필요
+        // ScratchEditorScreen에서 editingBlock state로 처리
+    }
+
+    fun updateBlockParams(block: Block, newParams: Map<String, BlockParam>) {
+        _uiState.update { state ->
+            val updatedRoot = state.rootBlock?.let { root ->
+                updateParamsInTree(root, block.id, newParams) as? TriggerBlock ?: root
+            }
+            state.copy(rootBlock = updatedRoot, isDirty = true)
+        }
+    }
+
+    private fun updateParamsInTree(root: Block, targetId: String, newParams: Map<String, BlockParam>): Block {
+        if (root.id == targetId) {
+            return when (root) {
+                is TriggerBlock -> root.copy(params = newParams)
+                is ConditionBlock -> root.copy(params = newParams)
+                is ActionBlock -> root.copy(params = newParams)
+            }
+        }
+        val updatedChildren = root.children.map { updateParamsInTree(it, targetId, newParams) }
+        val withChildren = root.withChildren(updatedChildren)
+        if (withChildren is ConditionBlock) {
+            val updatedElseIf = withChildren.elseIfBranches.map {
+                updateParamsInTree(it, targetId, newParams) as? ConditionBlock ?: it
+            }
+            val updatedElse = withChildren.elseBranch.map { updateParamsInTree(it, targetId, newParams) }
+            return withChildren.copy(elseIfBranches = updatedElseIf, elseBranch = updatedElse)
+        }
+        return withChildren
     }
 
     fun deleteBlock(block: Block) {

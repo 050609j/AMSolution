@@ -17,6 +17,7 @@ import androidx.navigation.compose.*
 import androidx.navigation.navArgument
 import com.amsolution.ui.screens.backtest.BacktestScreen
 import com.amsolution.ui.screens.editor.BlockEditorScreen
+import com.amsolution.ui.screens.editor.ScratchEditorScreen
 import com.amsolution.ui.screens.market.MarketScreen
 import com.amsolution.ui.screens.home.HomeScreen
 import com.amsolution.ui.theme.AMSolutionTheme
@@ -85,7 +86,7 @@ fun AMSolutionApp() {
                 )
             }
             composable(AMRoutes.EDITOR) {
-                BlockEditorScreen(
+                ScratchEditorScreen(
                     algorithmId = null,
                     onBack = { navController.popBackStack() },
                     onBacktest = { id -> navController.navigate("${AMRoutes.BACKTEST}/$id") }
@@ -95,7 +96,7 @@ fun AMSolutionApp() {
                 route = "${AMRoutes.EDITOR}/{algorithmId}",
                 arguments = listOf(navArgument("algorithmId") { type = NavType.StringType })
             ) { backStackEntry ->
-                BlockEditorScreen(
+                ScratchEditorScreen(
                     algorithmId = backStackEntry.arguments?.getString("algorithmId"),
                     onBack = { navController.popBackStack() },
                     onBacktest = { id -> navController.navigate("${AMRoutes.BACKTEST}/$id") }
